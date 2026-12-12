@@ -8,9 +8,11 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
+    "play": "nuxt dev playground",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run"
   },
   "dependencies": {
     "@formkit/auto-animate": "^0.9.0",
@@ -18,6 +20,7 @@
     "@nuxt/icon": "^2.5.0",
     "@nuxtjs/color-mode": "^4.0.1",
     "@nuxtjs/i18n": "^10.6.0",
+    "@sentry/vue": "^10.32.1",
     "@shikijs/markdown-it": "^4.0.1",
     "@tailwindcss/vite": "^4.3.3",
     "@vee-validate/zod": "^4.15.1",
@@ -50,7 +53,9 @@
     "eslint-plugin-check-file": "^3.3.2",
     "eslint-plugin-vue": "^10.10.0",
     "typescript": "^6.0.3",
-    "@types/markdown-it": "^14.1.2"
+    "@types/markdown-it": "^14.1.2",
+    "happy-dom": "^20.0.10",
+    "vitest": "^4.0.15"
   },
   "peerDependencies": {
     "nuxt": "^4.5.0",

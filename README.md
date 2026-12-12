@@ -120,20 +120,45 @@ Wishimi chat message alert uses `positive/cardioPulse_alert.wav`.
 | `SharedUiToc` + `SharedUiTocItem` | TOC drawer from `body.toc.links` |
 | `plugins/ssr-width` | `provideSSRWidth(1024)` for SSR breakpoints |
 
+## Analytics (Umami) and telemetry (GlitchTip)
+
+Opt-in. Empty config is a silent no-op (no script, no SDK, no errors). Do not hardcode URLs or keys.
+
+One line in the consuming app `nuxt.config`:
+
+```ts
+export default defineNuxtConfig({
+  extends: [process.env.NUXT_LEPSIOS],
+  lepsiosAnalytics: {
+    umamiUrl: process.env.NUXT_PUBLIC_UMAMI_URL,
+    umamiWebsiteId: process.env.NUXT_PUBLIC_UMAMI_WEBSITE_ID,
+    glitchtipDsn: process.env.NUXT_PUBLIC_GLITCHTIP_DSN,
+    environment: process.env.NUXT_PUBLIC_ENVIRONMENT,
+    release: process.env.NUXT_PUBLIC_RELEASE,
+    tracesSampleRate: 0.1,
+    enabled: true,
+  },
+})
+```
+
+The same keys are copied to `runtimeConfig.public` (`umamiUrl`, `umamiWebsiteId`, `glitchtipDsn`, `environment`, `release`, `tracesSampleRate`, `enabled`) and nested under `runtimeConfig.public.lepsiosAnalytics`, so env overrides such as `NUXT_PUBLIC_UMAMI_URL` work.
+
+| API | Notes |
+|---|---|
+| `useAnalytics().track(name, data?)` | Custom Umami event. No-op on the server, when DNT/GPC is on, or when Umami is not configured |
+| `v-track="'event-name'"` | Click → `track('event-name')` |
+| `v-track="{ name, data }"` | Click → `track(name, data)` |
+| Umami script | Injected with `data-website-id`, `data-host-url`, `data-auto-track`, `data-do-not-track`. SPA navigations are recorded via `vue-router` `afterEach` |
+| GlitchTip | `@sentry/vue` in a client plugin: DSN, environment, release, tracesSampleRate. `beforeSend` strips email, IP and user data |
+
+Core (`app/lib/analytics`) is Vue-only: `createAnalytics()`, `vTrack` / `createTrackDirective()`, `createLepsiosAnalyticsPlugin()` for Vite apps. Nuxt wires it through the layer module and `app/plugins/analytics.client.ts`.
+
+Playground: `pnpm play` — see [playground/README.md](playground/README.md). Tests: `pnpm test`. This package is not published to npm.
+
 ## Package boundary (2026-10)
 
-<<<<<<< Updated upstream
-`nuxt-lepsios` must **not** depend on `@lepsios/vue`. Nuxt apps depend on both packages themselves and alias `~/components/ui` → `@lepsios/vue`.
-
-The duplicated `app/components/ui` tree stays until every consumer stops resolving UI from this layer (`#layers/lepsios/app/components/ui` or shadcn `componentDir` here).
-
-**Ready:** Wishimi front, Waify web, Wishimi CRM → `@lepsios/vue`.
-
-**Blocker before delete:** `alexbednov-work-nest-vue` still aliases UI to this layer and has no `@lepsios/vue` dep (extends `github:ibednov/nuxt-lepsios#master`). Follow-up: add `@lepsios/vue`, point `~/components/ui` at it (or drop the override and use the app-local `app/components/ui` tree), then remove `app/components/ui/**` and the layer `shadcn.componentDir` from this package.
+`nuxt-lepsios` must **not** depend on `@lepsios/vue` for UI. Product apps provide Vue primitives through their own `@lepsios/vue` dependency, or keep product-specific UI in the app. This layer does not ship a second copy of Vue UI components or design CSS.
 
 ## License
 
 [PolyForm Noncommercial License 1.0.0](LICENSE). Free for noncommercial use; commercial use requires the author's written permission — contact via [alexbednov.dev](https://alexbednov.dev). See [CONTRIBUTING.md](CONTRIBUTING.md).
-=======
-`nuxt-lepsios` does not depend on `@lepsios/vue`. Product apps provide UI primitives through their own `@lepsios/vue` dependency, or keep product-specific UI in their app. This layer does not ship a second copy of Vue UI components or design CSS.
->>>>>>> Stashed changes

@@ -3,7 +3,7 @@ import checkFile from 'eslint-plugin-check-file'
 
 export default antfu(
   {
-    ignores: ['**/public/**/*', '**/*.md', '../nuxt-lepsios/**'],
+    ignores: ['**/public/**/*', '**/*.md', '../nuxt-lepsios/**', 'playground/.nuxt/**', 'playground/.output/**'],
   },
   {
     files: ['**/*.ts', '**/*.tsx'],
